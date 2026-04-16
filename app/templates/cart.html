@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex flex-col gap-8">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900">Giỏ hàng của bạn</h1>
+            <p class="mt-2 text-slate-500">Kiểm tra và quản lý các sản phẩm bạn muốn mua.</p>
+        </div>
+
+        {% if items %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-slate-50 border-b border-slate-200">
+                                <tr class="text-left text-xs font-black uppercase tracking-[0.2em] text-slate-600">
+                                    <th class="px-6 py-4">Sản phẩm</th>
+                                    <th class="px-6 py-4 text-right">Giá</th>
+                                    <th class="px-6 py-4 text-right">Số lượng</th>
+                                    <th class="px-6 py-4 text-right">Tổng</th>
+                                    <th class="px-6 py-4 text-center">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for item in items %}
+                                <tr class="text-slate-700 text-sm">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-4">
+                                            <div class="h-20 w-16 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
+                                                <img src="{{ url_for('static', filename=item.thumbnail) if item.thumbnail else 'https://via.placeholder.com/80x120?text=No+Image' }}" 
+                                                     alt="{{ item.product_name }}" 
+                                                     class="w-full h-full object-cover">
+                                            </div>
+                                            <div>
+                                                <a href="{{ url_for('products.detail', id=item.product_id) }}" class="font-semibold text-slate-900 hover:text-pink-600 transition">{{ item.product_name }}</a>
+                                                <p class="text-xs text-slate-500 mt-1">ID: {{ item.product_id }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-right font-medium">
+                                        {% if item.discount_price %}
+                                            <div class="text-sm text-slate-400 line-through">{{ "{:,.0f}".format(item.price) }}₫</div>
+                                            <div class="font-black text-pink-600">{{ "{:,.0f}".format(item.display_price) }}₫</div>
+                                        {% else %}
+                                            {{ "{:,.0f}".format(item.display_price) }}₫
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="inline-flex items-center gap-3 bg-slate-100 rounded-full px-4 py-2">
+                                            <button class="text-slate-600 hover:text-slate-900 transition" type="button" onclick="updateQuantity({{ item.cart_id }}, -1)">
+                                                <i class="fa-solid fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="font-semibold w-6 text-center">{{ item.quantity }}</span>
+                                            <button class="text-slate-600 hover:text-slate-900 transition" type="button" onclick="updateQuantity({{ item.cart_id }}, 1)">
+                                                <i class="fa-solid fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-right font-black text-pink-600">{{ "{:,.0f}".format(item.subtotal) }}₫</td>
+                                    <td class="px-6 py-4 text-center">
+                                        <a href="{{ url_for('cart.remove', cart_id=item.cart_id) }}" 
+                                           onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')"
+                                           class="inline-flex items-center justify-center w-8 h-8 rounded-full text-rose-600 hover:bg-rose-50 transition">
+                                            <i class="fa-solid fa-trash text-sm"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+                    <a href="{{ url_for('products.index') }}" class="inline-flex items-center gap-2 text-pink-600 font-bold hover:text-pink-700 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6 sticky top-24">
+                    <h3 class="text-lg font-black text-slate-900 mb-6">Tóm tắt đơn hàng</h3>
+                    
+                    <div class="space-y-4 mb-6 pb-6 border-b border-slate-100">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Tổng sản phẩm:</span>
+                            <span class="font-semibold text-slate-900">{{ items|length }} mục</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Cộng tiền hàng:</span>
+                            <span class="font-semibold text-slate-900">{{ "{:,.0f}".format(total) }}₫</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Phí vận chuyển:</span>
+                            <span class="font-semibold text-slate-900 text-emerald-600">Miễn phí</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between mb-6 text-lg">
+                        <span class="font-black text-slate-900">Tổng cộng:</span>
+                        <span class="font-black text-pink-600">{{ "{:,.0f}".format(total) }}₫</span>
+                    </div>
+
+                    <a href="{{ url_for('cart.checkout') }}" class="block w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-pink-600 transition uppercase tracking-[0.1em] text-sm text-center">
+                        Đặt hàng
+                    </a>
+
+                    <p class="text-xs text-slate-400 text-center mt-4">
+                        <i class="fa-solid fa-lock mr-1"></i>
+                        Giao dịch được bảo mật 100%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-4">
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-16 text-center">
+                    <i class="fa-solid fa-shopping-bag text-5xl text-slate-200 mb-6"></i>
+                    <h2 class="text-2xl font-black text-slate-900 mb-3">Giỏ hàng của bạn trống</h2>
+                    <p class="text-slate-500 mb-8">Hãy khám phá những sản phẩm tuyệt vời từ Glow Beauty.</p>
+                    <a href="{{ url_for('products.index') }}" class="inline-flex items-center justify-center rounded-full bg-pink-500 px-8 py-4 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">
+                        Bắt đầu mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6 sticky top-24">
+                    <h3 class="text-lg font-black text-slate-900 mb-6">Tóm tắt đơn hàng</h3>
+                    <div class="space-y-4 mb-6 pb-6 border-b border-slate-100">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Tổng sản phẩm:</span>
+                            <span class="font-semibold text-slate-900">0 mục</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Cộng tiền hàng:</span>
+                            <span class="font-semibold text-slate-900">0₫</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Phí vận chuyển:</span>
+                            <span class="font-semibold text-slate-900 text-emerald-600">Miễn phí</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between mb-6 text-lg">
+                        <span class="font-black text-slate-900">Tổng cộng:</span>
+                        <span class="font-black text-pink-600">0₫</span>
+                    </div>
+
+                    <a href="{{ url_for('products.index') }}" class="block w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-pink-600 transition uppercase tracking-[0.1em] text-sm text-center">
+                        Tiếp tục mua sắm
+                    </a>
+
+                    <p class="text-xs text-slate-400 text-center mt-4">
+                        <i class="fa-solid fa-lock mr-1"></i>
+                        Giao dịch được bảo mật 100%
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+function updateQuantity(cartId, change) {
+    const url = `/cart/update/${cartId}`;
+    const data = new URLSearchParams();
+    data.append('change', change);
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: data.toString()
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            return response.text();
+        }
+    })
+    .catch(error => {
+        console.error('Lỗi khi cập nhật số lượng giỏ hàng:', error);
+        window.location.reload();
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+Flask - Web framework chính
+
+Flask==3.0.2
+
+Kết nối cơ sở dữ liệu MySQL
+
+mysql-connector-python==8.3.0
+
+Quản lý biến môi trường từ file .env
+
+python-dotenv==1.0.1
+Bảo mật mật khẩu
+
+bcrypt==4.1.2
+Bảo mật và mã hóa mật khẩu (thường đi kèm Flask)
+
+Werkzeug==3.0.1
+
+Hỗ trợ xử lý HTTP (nếu cần gọi API bên thứ ba)
+
+requests==2.31.0
+
+Xử lý hình ảnh (nếu cần resize ảnh sản phẩm sau này)
+
+Pillow==10.2.0

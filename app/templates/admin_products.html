@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-4xl font-black text-slate-900">Quản lý sản phẩm</h1>
+                    <p class="mt-2 text-slate-500">Xem, chỉnh sửa và thêm sản phẩm mới cho cửa hàng.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ url_for('products.add') }}" class="inline-flex items-center justify-center rounded-full bg-pink-500 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Thêm sản phẩm</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4 p-6 rounded-3xl border border-slate-200 bg-slate-50">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-black uppercase tracking-[0.2em] text-slate-600">Tìm kiếm</label>
+                        <input type="text" name="search" form="admin-filter-form" value="{{ search_query }}" placeholder="Tên sản phẩm hoặc mô tả"
+                               class="mt-2 w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-black uppercase tracking-[0.2em] text-slate-600">Danh mục</label>
+                        <select name="category_id" form="admin-filter-form"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Tất cả danh mục</option>
+                            {% for category in categories %}
+                            <option value="{{ category.category_id }}" {% if selected_category == category.category_id %}selected{% endif %}>{{ category.category_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-black uppercase tracking-[0.2em] text-slate-600">Thương hiệu</label>
+                        <select name="brand_id" form="admin-filter-form"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Tất cả thương hiệu</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand.brand_id }}" {% if selected_brand == brand.brand_id %}selected{% endif %}>{{ brand.brand_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-black uppercase tracking-[0.2em] text-slate-600">Trạng thái kho</label>
+                        <select name="stock_status" form="admin-filter-form"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Tất cả</option>
+                            <option value="in_stock" {% if selected_stock == 'in_stock' %}selected{% endif %}>Còn hàng</option>
+                            <option value="out_of_stock" {% if selected_stock == 'out_of_stock' %}selected{% endif %}>Hết hàng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-end justify-between gap-4">
+                    <div class="text-sm text-slate-500">
+                        Tổng {{ total_products }} sản phẩm
+                        - Trang {{ page }} / {{ total_pages }}
+                    </div>
+                    <div class="flex gap-3 justify-end">
+                        <button type="submit" form="admin-filter-form" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Lọc</button>
+                        <a href="{{ url_for('products.admin_products') }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-600 hover:bg-slate-50 transition">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form id="admin-filter-form" action="{{ url_for('products.admin_products') }}" method="GET"></form>
+        <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase tracking-[0.2em] text-left">
+                    <tr>
+                        <th class="px-6 py-4">ID</th>
+                        <th class="px-6 py-4">Tên sản phẩm</th>
+                        <th class="px-6 py-4">Giá</th>
+                        <th class="px-6 py-4">Kho</th>
+                        <th class="px-6 py-4">Danh mục</th>
+                        <th class="px-6 py-4">Thương hiệu</th>
+                        <th class="px-6 py-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
+                    {% for product in products %}
+                        <tr>
+                            <td class="px-6 py-4 font-medium text-slate-800">{{ product.product_id }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="h-16 w-16 rounded-3xl overflow-hidden bg-slate-100 border border-slate-200">
+                                        <img src="{{ url_for('static', filename=product.thumbnail) if product.thumbnail else 'https://via.placeholder.com/100x100?text=No+Image' }}" alt="{{ product.product_name }}" class="h-full w-full object-cover">
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-slate-900">{{ product.product_name }}</div>
+                                        <div class="text-xs text-slate-500">{{ product.description[:40] ~ '...' if product.description else '' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">{{ '%.0f'|format(product.price) }}₫</td>
+                            <td class="px-6 py-4">{{ product.stock_quantity }}</td>
+                            <td class="px-6 py-4">{{ product.category_name or '-' }}</td>
+                            <td class="px-6 py-4">{{ product.brand_name or '-' }}</td>
+                            <td class="px-6 py-4 space-x-2">
+                                <a href="{{ url_for('products.detail', id=product.product_id) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-200 transition">Xem</a>
+                                <a href="{{ url_for('products.edit', id=product.product_id) }}" class="inline-flex items-center rounded-full border border-pink-200 bg-pink-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-pink-700 hover:bg-pink-100 transition">Sửa</a>
+                                <form action="{{ url_for('products.delete_product', id=product.product_id) }}" method="POST" class="inline-block" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                                    <button type="submit" class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-rose-700 hover:bg-rose-100 transition">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-slate-500">Chưa có sản phẩm nào để quản lý.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="text-sm text-slate-500">Trang {{ page }} trên {{ total_pages }}</div>
+            <div class="flex flex-wrap items-center gap-2">
+                {% if page > 1 %}
+                <a href="{{ url_for('products.admin_products', page=page-1, search=search_query, category_id=selected_category, brand_id=selected_brand, stock_status=selected_stock) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">« Trước</a>
+                {% endif %}
+                {% if pages[0] > 1 %}
+                    <a href="{{ url_for('products.admin_products', page=1, search=search_query, category_id=selected_category, brand_id=selected_brand, stock_status=selected_stock) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">1</a>
+                    {% if pages[0] > 2 %}
+                        <span class="px-3 py-2 text-xs text-slate-500">...</span>
+                    {% endif %}
+                {% endif %}
+                {% for p in pages %}
+                    {% if p == page %}
+                        <span class="inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white">{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url_for('products.admin_products', page=p, search=search_query, category_id=selected_category, brand_id=selected_brand, stock_status=selected_stock) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if pages[-1] < total_pages %}
+                    {% if pages[-1] < total_pages - 1 %}
+                        <span class="px-3 py-2 text-xs text-slate-500">...</span>
+                    {% endif %}
+                    <a href="{{ url_for('products.admin_products', page=total_pages, search=search_query, category_id=selected_category, brand_id=selected_brand, stock_status=selected_stock) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">{{ total_pages }}</a>
+                {% endif %}
+                {% if page < total_pages %}
+                <a href="{{ url_for('products.admin_products', page=page+1, search=search_query, category_id=selected_category, brand_id=selected_brand, stock_status=selected_stock) }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">Sau »</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

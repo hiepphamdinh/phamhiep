@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900">Quản lý đơn hàng</h1>
+                <p class="mt-2 text-slate-500">Xem trạng thái và cập nhật đơn hàng trực tiếp từ admin.</p>
+            </div>
+            <a href="{{ url_for('products.admin_coupons') }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">Chuyển sang mã giảm giá</a>
+        </div>
+
+        <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="p-6">
+                <form action="" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="text-xs font-black uppercase tracking-[0.2em] text-slate-600">Lọc trạng thái</label>
+                        <select name="status_id"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Tất cả</option>
+                            {% for status in order_statuses %}
+                                <option value="{{ status.status_id }}" {% if selected_status == status.status_id %}selected{% endif %}>{{ status.status_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Áp dụng</button>
+                    </div>
+                </form>
+            </div>
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase tracking-[0.2em] text-left">
+                    <tr>
+                        <th class="px-6 py-4">Mã đơn</th>
+                        <th class="px-6 py-4">Khách hàng</th>
+                        <th class="px-6 py-4">Tổng tiền</th>
+                        <th class="px-6 py-4">Trạng thái</th>
+                        <th class="px-6 py-4">Ngày đặt</th>
+                        <th class="px-6 py-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
+                    {% for order in orders %}
+                    <tr>
+                        <td class="px-6 py-4 font-medium text-slate-800"><a href="{{ url_for('products.admin_order_detail', order_id=order.order_id) }}" class="text-pink-600 hover:underline">#{{ order.order_id }}</a></td>
+                        <td class="px-6 py-4">{{ order.customer_name or order.customer_email or 'Khách ẩn danh' }}</td>
+                        <td class="px-6 py-4">{{ '%.0f'|format(order.total_amount) }}₫</td>
+                        <td class="px-6 py-4">{{ order.status_name or 'Chưa xác định' }}</td>
+                        <td class="px-6 py-4">{{ order.order_date }}</td>
+                        <td class="px-6 py-4 space-y-2">
+                            <a href="{{ url_for('products.admin_order_detail', order_id=order.order_id) }}" class="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">Chi tiết</a>
+                            <form action="{{ url_for('products.update_order_status', order_id=order.order_id) }}" method="POST" class="grid gap-2">
+                                <select name="status_id" required class="rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                                    {% for status in order_statuses %}
+                                        <option value="{{ status.status_id }}" {% if order.status_id == status.status_id %}selected{% endif %}>{{ status.status_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="inline-flex items-center justify-center rounded-full bg-pink-500 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Cập nhật</button>
+                            </form>
+                            <div class="flex flex-wrap gap-2">
+                                <form action="{{ url_for('products.delete_order', order_id=order.order_id) }}" method="POST" class="w-full">
+                                    <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-rose-500 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white hover:bg-rose-600 transition">Xóa</button>
+                                </form>
+                                {% if order.status_id != 1 %}
+                                <form action="{{ url_for('products.reopen_order', order_id=order.order_id) }}" method="POST" class="w-full">
+                                    <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-emerald-500 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white hover:bg-emerald-600 transition">Mở lại</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-slate-500">Chưa có đơn hàng nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

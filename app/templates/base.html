@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title if title else "Glow Beauty - Mỹ Phẩm Cao Cấp" }}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .featured-scroll {
+            scroll-behavior: smooth;
+        }
+        .slider-fade {
+            position: relative;
+        }
+        .slider-fade::before,
+        .slider-fade::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 120px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .slider-fade::before {
+            left: 0;
+            background: linear-gradient(90deg, rgba(15,23,42,1) 0%, rgba(15,23,42,0) 100%);
+        }
+        .slider-fade::after {
+            right: 0;
+            background: linear-gradient(270deg, rgba(15,23,42,1) 0%, rgba(15,23,42,0) 100%);
+        }
+        .slider-control {
+            width: 46px;
+            height: 46px;
+            border-radius: 9999px;
+            background: rgba(15,23,42,0.75);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .3s ease;
+        }
+        .slider-control:hover {
+            background: rgba(236,72,153,0.9);
+        }
+        .slider-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: rgba(148,163,184,0.45);
+            border: 1px solid rgba(148,163,184,0.2);
+            transition: transform .25s ease, background .25s ease;
+        }
+        .slider-indicator.active {
+            background: rgba(236,72,153,1);
+            transform: scale(1.25);
+        }
+        .slider-image {
+            transition: transform .35s ease-out;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+        }
+        .view-fullscreen {
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            background: rgba(15,23,42,0.75);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: background .25s ease, transform .25s ease;
+        }
+        .view-fullscreen:hover {
+            background: rgba(236,72,153,0.95);
+            transform: scale(1.05);
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Dynamic glow animations for featured products */
+        @keyframes glow-pulse {
+            0% {
+                opacity: 0.4;
+                box-shadow: 0 0 20px rgba(236, 72, 153, 0.2), inset 0 0 20px rgba(236, 72, 153, 0.1);
+            }
+            50% {
+                opacity: 0.6;
+                box-shadow: 0 0 40px rgba(236, 72, 153, 0.4), inset 0 0 30px rgba(236, 72, 153, 0.2);
+            }
+            100% {
+                opacity: 0.4;
+                box-shadow: 0 0 20px rgba(236, 72, 153, 0.2), inset 0 0 20px rgba(236, 72, 153, 0.1);
+            }
+        }
+
+        @keyframes shimmer-slide {
+            0% {
+                background-position: -1200px 0;
+            }
+            100% {
+                background-position: 1200px 0;
+            }
+        }
+
+        @keyframes gradient-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Featured product glow on hover */
+        .group:has(.slider-image) {
+            transition: all 0.5s ease;
+        }
+
+        .group:hover > .relative {
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        /* Enhanced shimmer effect */
+        .shimmer-active {
+            position: relative;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.1) 25%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0.1) 75%,
+                transparent 100%
+            );
+            background-size: 1000px 100%;
+            animation: shimmer-slide 3s linear infinite;
+        }
+
+        /* Radiant glow gradient */
+        .radiant-glow {
+            position: relative;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(139, 92, 246, 0.1));
+            background-size: 200% 200%;
+            animation: gradient-shift 4s ease infinite;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="group flex items-center space-x-2">
+                        <div class="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-400 rounded-xl flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
+                            <i class="fa-solid fa-sparkles text-white text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-black tracking-tighter text-slate-800">GLOW<span class="text-pink-500">BEAUTY</span></span>
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8 text-sm font-bold uppercase tracking-widest text-slate-600">
+                    <a href="/" class="hover:text-pink-500 transition">Trang Chủ</a>
+                    <a href="{{ url_for('products.all_products') }}" class="hover:text-pink-500 transition">Sản Phẩm</a>
+                    <a href="{{ url_for('products.brands') }}" class="hover:text-pink-500 transition">Thương Hiệu</a>
+                    <a href="{{ url_for('support.index') }}" class="hover:text-pink-500 transition">Hỗ trợ</a>
+                    {% if session.get('role_id') == 1 %}
+                        <a href="{{ url_for('products.admin_dashboard') }}" class="hover:text-pink-500 transition">Dashboard Admin</a>
+                    {% endif %}
+                </div>
+
+                <!-- Action Icons -->
+                <div class="flex items-center space-x-5">
+                    <a href="/cart" class="relative group p-2">
+                        <i class="fa-solid fa-bag-shopping text-xl text-slate-700 group-hover:text-pink-500 transition"></i>
+                        {% if cart_count > 0 %}
+                        <span class="absolute top-0 right-0 bg-pink-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-md">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('auth.profile') }}" class="hidden sm:block text-sm font-bold text-slate-700 hover:text-pink-500 transition">Trang cá nhân</a>
+                        <div class="flex items-center space-x-3 pl-4 border-l border-slate-200">
+                            {% set display_name = session.get('full_name') or session.get('username') or '' %}
+                            <span class="text-sm font-medium text-slate-600">Chào, <span class="font-bold text-slate-900">{{ display_name.split(' ')[-1] if display_name else 'Bạn' }}</span></span>
+                            <a href="/auth/logout" class="text-xs font-black text-rose-500 uppercase tracking-tighter hover:text-rose-700">Thoát</a>
+                        </div>
+                    {% else %}
+                        <a href="/auth/login" class="hidden sm:block text-sm font-bold text-slate-700 hover:text-pink-500 transition">Đăng nhập</a>
+                        <a href="/auth/register" class="bg-slate-900 text-white px-6 py-3 rounded-2xl text-xs font-bold tracking-widest hover:bg-pink-600 hover:shadow-lg hover:shadow-pink-200 transition-all">THAM GIA</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="max-w-7xl mx-auto px-4 mt-4 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 mb-4 rounded-2xl flex items-center shadow-sm border
+                        {% if category == 'success' %} bg-emerald-50 text-emerald-700 border-emerald-100 
+                        {% elif category == 'danger' %} bg-rose-50 text-rose-700 border-rose-100
+                        {% else %} bg-sky-50 text-sky-700 border-sky-100 {% endif %}">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %} mr-3"></i>
+                        <p class="text-sm font-medium">{{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-8 h-8 bg-pink-500 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-sparkles text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-black tracking-tighter">GLOW BEAUTY</span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed italic">Nơi vẻ đẹp bắt đầu từ sự tự tin. Chúng tôi mang đến những dòng mỹ phẩm cao cấp nhất cho làn da của bạn.</p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-[0.2em] mb-6">Khám phá</h4>
+                    <ul class="space-y-4 text-sm text-slate-500 font-medium">
+                        <li><a href="{{ url_for('products.index') }}" class="hover:text-pink-500 transition">Sản phẩm mới</a></li>
+                        <li><a href="{{ url_for('products.index') }}" class="hover:text-pink-500 transition">Bán chạy nhất</a></li>
+                        <li><a href="{{ url_for('support.index') }}" class="hover:text-pink-500 transition">Khuyến mãi & Hỗ trợ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-[0.2em] mb-6">Hỗ trợ</h4>
+                    <ul class="space-y-4 text-sm text-slate-500 font-medium">
+                        <li><a href="{{ url_for('support.index') }}#shipping" class="hover:text-pink-500 transition">Chính sách vận chuyển</a></li>
+                        <li><a href="{{ url_for('support.index') }}#returns" class="hover:text-pink-500 transition">Đổi trả hàng</a></li>
+                        <li><a href="{{ url_for('support.index') }}#contact" class="hover:text-pink-500 transition">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-[0.2em] mb-6">Bản tin</h4>
+                    <div class="relative mt-4">
+                        <input type="email" placeholder="Email của bạn..." class="w-full bg-slate-50 border-none rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-pink-500/20 outline-none">
+                        <button class="absolute right-2 top-1.5 bg-white p-1.5 rounded-lg shadow-sm hover:text-pink-500 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-50 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">&copy; 2026 Glow Beauty. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-slate-400 hover:text-pink-500 transition"><i class="fa-brands fa-instagram text-lg"></i></a>
+                    <a href="#" class="text-slate-400 hover:text-pink-500 transition"><i class="fa-brands fa-facebook text-lg"></i></a>
+                    <a href="#" class="text-slate-400 hover:text-pink-500 transition"><i class="fa-brands fa-tiktok text-lg"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

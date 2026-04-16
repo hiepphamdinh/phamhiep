@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="rounded-3xl bg-white shadow-xl border border-slate-200 p-10 mb-10">
+        <div class="text-center mb-8">
+            <span class="inline-flex items-center px-4 py-2 rounded-full bg-pink-100 text-pink-700 font-black uppercase tracking-[0.2em] text-xs mb-4">Theo dõi đơn hàng</span>
+            <h1 class="text-4xl font-black text-slate-900 mb-3">Kiểm tra trạng thái đơn hàng của bạn</h1>
+            <p class="text-slate-600 max-w-2xl mx-auto">Nhập mã đơn hàng và email bạn đã dùng để đặt hàng. Nếu bạn đã đăng nhập, hệ thống sẽ tự động xác nhận tài khoản của bạn.</p>
+        </div>
+
+        <form action="{{ url_for('cart.track_order') }}" method="post" class="grid gap-6 md:grid-cols-[1fr_1fr] mb-8">
+            <label class="block">
+                <span class="text-sm font-bold uppercase tracking-[0.25em] text-slate-500">Mã đơn hàng</span>
+                <input type="text" name="order_id" value="{{ search_order_id or '' }}" placeholder="Nhập mã đơn hàng" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100" required>
+            </label>
+
+            <label class="block">
+                <span class="text-sm font-bold uppercase tracking-[0.25em] text-slate-500">Email xác thực</span>
+                <input type="email" name="email" value="{{ email or '' }}" placeholder="Email đặt hàng" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100" {% if session.get('user_id') %}readonly{% endif %} {{ 'required' if not session.get('user_id') else '' }}>
+            </label>
+
+            <div class="md:col-span-2 flex justify-center">
+                <button type="submit" class="inline-flex items-center justify-center rounded-3xl bg-pink-500 px-8 py-4 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Tìm đơn hàng</button>
+            </div>
+        </form>
+
+        {% if order %}
+        <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-8 shadow-sm">
+                <h2 class="text-xl font-black text-slate-900 mb-6">Tiến trình giao hàng</h2>
+                <div class="space-y-5">
+                    {% for status in statuses %}
+                    {% set is_active = (order.status_name == 'Đã hủy' and status.status_name == 'Đã hủy') or (order.status_name != 'Đã hủy' and status.status_id <= order.status_id) %}
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0">
+                            <div class="h-12 w-12 rounded-3xl flex items-center justify-center shadow-sm {% if is_active %}bg-pink-500 text-white{% else %}bg-slate-200 text-slate-500{% endif %}">
+                                {% if is_active %}
+                                <i class="fa-solid fa-check"></i>
+                                {% else %}
+                                <span class="font-black">{{ loop.index }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="grow pt-1">
+                            <p class="font-bold {% if is_active %}text-slate-900{% else %}text-slate-500{% endif %}">{{ status.status_name }}</p>
+                            <p class="text-sm text-slate-500">{% if order.status_name == 'Đã hủy' and status.status_name == 'Đã hủy' %}Đơn hàng đã bị hủy và không tiếp tục giao hàng.{% elif is_active %}Bước này đã được hoàn tất.{% else %}Đang chờ cập nhật ...{% endif %}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+                <h2 class="text-xl font-black text-slate-900 mb-6">Tóm tắt đơn hàng</h2>
+                <div class="space-y-4 text-sm text-slate-600 mb-6">
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-slate-900">Mã đơn hàng</span>
+                        <span>#{{ order.order_id }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-slate-900">Ngày đặt</span>
+                        <span>{{ order.order_date.strftime('%d/%m/%Y %H:%M') }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-slate-900">Trạng thái</span>
+                        <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">{{ order.status_name }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-slate-900">Email</span>
+                        <span>{{ order.email }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-slate-900">Tổng tiền</span>
+                        <span class="font-black text-pink-600">{{ "{:,.0f}".format(order.total_amount) }}₫</span>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-slate-50 p-5 border border-slate-200">
+                    <p class="text-sm font-black uppercase tracking-[0.2em] text-slate-500 mb-4">Địa chỉ giao hàng</p>
+                    <p class="text-slate-700">{{ order.shipping_address }}</p>
+                </div>
+                {% if session.get('user_id') %}
+                <div class="mt-6 text-center">
+                    <a href="{{ url_for('cart.order_detail', order_id=order.order_id) }}" class="inline-flex items-center justify-center rounded-full bg-pink-500 px-8 py-4 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Xem chi tiết trên trang cá nhân</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

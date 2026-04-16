@@ -1,0 +1,67 @@
+/**
+ * Glow Beauty Store - Main JavaScript
+ * Xử lý các tương tác giao diện và hiệu ứng phía client
+ */
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // 1. Tự động ẩn các thông báo Flash sau 5 giây
+    const flashMessages = document.querySelectorAll('.flash-message');
+    if (flashMessages) {
+        flashMessages.forEach(message => {
+            setTimeout(() => {
+                message.style.opacity = '0';
+                message.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => message.remove(), 500);
+            }, 5000);
+        });
+    }
+
+    // 2. Xác nhận trước khi xóa sản phẩm khỏi giỏ hàng
+    const deleteButtons = document.querySelectorAll('.btn-remove-item');
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // 3. Hiệu ứng thay đổi số lượng sản phẩm nhanh
+    const quantityInputs = document.querySelectorAll('.quantity-input');
+    quantityInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.value < 1) this.value = 1;
+            // Ở đây có thể thêm logic AJAX để cập nhật giỏ hàng không cần load lại trang
+        });
+    });
+
+    // 4. Hiệu ứng Header khi cuộn trang
+    const header = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            header.classList.add('shadow-md', 'bg-white/95', 'backdrop-blur-sm');
+        } else {
+            header.classList.remove('shadow-md', 'bg-white/95', 'backdrop-blur-sm');
+        }
+    });
+
+    // 5. Xử lý hiển thị mật khẩu (nếu có icon toggle)
+    const togglePassword = document.querySelector('#togglePassword');
+    const passwordInput = document.querySelector('#password');
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+});
+
+/**
+ * Hàm hỗ trợ định dạng tiền tệ Việt Nam
+ * @param {number} amount 
+ */
+function formatVND(amount) {
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+}

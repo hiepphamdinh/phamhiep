@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    
+    .animate-slide-in {
+        animation: slideInUp 0.6s ease-out forwards;
+    }
+    
+    .form-card {
+        animation: fadeInScale 0.5s ease-out;
+    }
+    
+    .form-input {
+        background: linear-gradient(135deg, rgba(255,255,255,1), rgba(250,245,255,0.5));
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .form-input:hover {
+        border-color: rgb(244, 114, 182);
+        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.05);
+        background: linear-gradient(135deg, rgba(255,255,255,1), rgba(240,230,255,0.8));
+    }
+    
+    .form-input:focus {
+        border-color: rgb(236, 72, 153);
+        box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.1);
+        background: linear-gradient(135deg, rgba(255,255,255,1), rgba(250,240,255,0.8));
+    }
+    
+    .submit-btn {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    
+    .label-text {
+        display: inline-block;
+        transition: color 0.2s ease;
+    }
+    
+    .form-group:hover .label-text {
+        color: rgb(236, 72, 153);
+    }
+</style>
+
+<section class="min-h-[90vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50 via-white to-rose-50">
+    <div class="max-w-lg w-full">
+        <div class="bg-white/97 p-10 md:p-12 rounded-2xl shadow-xl border border-pink-100 backdrop-blur-sm form-card">
+            <div class="text-center mb-10">
+                <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full mx-auto mb-4 flex items-center justify-center transition-transform hover:scale-110 cursor-default">
+                    <i class="fa-solid fa-sparkles text-white text-lg"></i>
+                </div>
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-2">Đăng nhập Glow Beauty</h2>
+                <p class="text-gray-600 text-sm">Đăng nhập để quản lý giỏ hàng và mua sắm nhanh chóng</p>
+            </div>
+
+            <form class="space-y-5" action="{{ url_for('auth.login') }}" method="POST">
+                <!-- Username/Email -->
+                <div class="form-group">
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2 label-text">Tên đăng nhập hoặc Email</label>
+                    <input id="username" name="username" type="text" required 
+                        class="form-input w-full px-4 py-3 border border-gray-200 rounded-lg outline-none"
+                        placeholder="username hoặc email">
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2 label-text">Mật khẩu</label>
+                    <input id="password" name="password" type="password" required 
+                        class="form-input w-full px-4 py-3 border border-gray-200 rounded-lg outline-none"
+                        placeholder="••••••••">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                    class="submit-btn w-full mt-6 py-3 px-4 bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 text-white font-semibold rounded-lg hover:from-pink-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md">
+                    Đăng nhập
+                </button>
+            </form>
+
+            <div class="text-center mt-6 pt-6 border-t border-gray-100">
+                <p class="text-sm text-gray-600">
+                    Chưa có tài khoản?
+                    <a href="{{ url_for('auth.register') }}" class="text-pink-600 hover:text-rose-600 font-semibold transition-colors hover:underline">Đăng ký ngay</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

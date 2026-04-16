@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="bg-white rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-pink-500 to-rose-500 p-10 text-white">
+            <h1 class="text-4xl font-black">Thêm sản phẩm mới</h1>
+            <p class="mt-3 text-slate-100/80">Nhập thông tin sản phẩm để hiển thị trên cửa hàng.</p>
+        </div>
+        <div class="p-8 md:p-12">
+            <form action="{{ url_for('products.add') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="product_name" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Tên sản phẩm</label>
+                        <input id="product_name" name="product_name" type="text" required
+                               class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+                               placeholder="Kem dưỡng ẩm cao cấp">
+                    </div>
+                    <div>
+                        <label for="description" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Mô tả</label>
+                        <textarea id="description" name="description" rows="5"
+                                  class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+                                  placeholder="Mô tả ngắn gọn về sản phẩm..."></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label for="price" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Giá</label>
+                        <input id="price" name="price" type="text" required
+                               class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+                               placeholder="299000">
+                    </div>
+                    <div>
+                        <label for="discount_price" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Giá khuyến mãi</label>
+                        <input id="discount_price" name="discount_price" type="text"
+                               class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+                               placeholder="249000">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label for="stock_quantity" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Số lượng</label>
+                        <input id="stock_quantity" name="stock_quantity" type="number" required min="0" value="0"
+                               class="mt-2 w-full rounded-3xl border border-slate-300 bg-gray-100 px-5 py-4 outline-none text-center cursor-not-allowed"
+                               placeholder="0" disabled>
+                    </div>
+                    <div>
+                        <label for="import_quantity" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Số lượng nhập</label>
+                        <div class="mt-2 flex items-center gap-3">
+                            <input id="import_quantity" name="import_quantity" type="number" min="0" value="0"
+                                   class="flex-1 rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100 text-center"
+                                   placeholder="Nhập số lượng">
+                            <button type="button" onclick="increaseImportQuantity()" 
+                                    class="flex-shrink-0 w-12 h-12 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-bold text-lg transition flex items-center justify-center">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <script>
+                    function increaseImportQuantity() {
+                        const input = document.getElementById('import_quantity');
+                        input.value = Math.max(0, parseInt(input.value || 0) + 1);
+                    }
+                    
+                    // Update stock_quantity when form is submitted
+                    document.querySelector('form').addEventListener('submit', function(e) {
+                        const importQty = parseInt(document.getElementById('import_quantity').value || 0);
+                        document.getElementById('stock_quantity').disabled = false;
+                        document.getElementById('stock_quantity').value = importQty;
+                    });
+                </script>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label for="category_id" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Danh mục</label>
+                        <select id="category_id" name="category_id"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Chọn danh mục</option>
+                            {% for category in categories %}
+                            <option value="{{ category.category_id }}">{{ category.category_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="brand_id" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Thương hiệu</label>
+                        <select id="brand_id" name="brand_id"
+                                class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                            <option value="">Chọn thương hiệu</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand.brand_id }}">{{ brand.brand_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="thumbnail" class="text-sm font-black text-slate-600 uppercase tracking-[0.2em]">Tải ảnh thu nhỏ</label>
+                    <input id="thumbnail" name="thumbnail" type="file" accept="image/*"
+                           class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit"
+                            class="bg-pink-500 text-white font-black uppercase tracking-[0.2em] rounded-3xl px-8 py-4 hover:bg-pink-600 transition">
+                        Thêm sản phẩm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-10">
+        <div class="flex flex-col lg:flex-row justify-between items-start gap-10">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center px-4 py-2 rounded-full bg-pink-50 text-pink-600 uppercase tracking-[0.2em] font-black text-xs mb-6">Hỗ trợ khách hàng</span>
+                <h1 class="text-4xl font-black text-slate-900 mb-6">Chúng tôi luôn sẵn sàng hỗ trợ bạn</h1>
+                <p class="text-slate-500 text-lg leading-relaxed">Glow Beauty cam kết mang đến trải nghiệm mua sắm an tâm. Bạn có thể tìm thấy thông tin chuyển hàng, đổi trả và liên hệ hỗ trợ ngay tại đây.</p>
+            </div>
+            <div class="rounded-3xl bg-slate-50 p-8 w-full lg:w-auto">
+                <div class="text-sm uppercase tracking-[0.3em] font-bold text-slate-400 mb-4">Kênh hỗ trợ</div>
+                <ul class="space-y-4 text-sm font-medium text-slate-700">
+                    <li><span class="font-black text-slate-900">Email:</span> support@glowbeauty.com</li>
+                    <li><span class="font-black text-slate-900">Điện thoại:</span> 1900 1234</li>
+                    <li><span class="font-black text-slate-900">Giờ làm việc:</span> 8:00 - 18:00 (T2-CN)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div id="shipping" class="rounded-3xl border border-slate-200 p-8 bg-slate-50">
+                <h2 class="text-xl font-black text-slate-900 mb-4">Chính sách vận chuyển</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">Giao hàng miễn phí cho đơn từ 500.000đ. Thời gian giao hàng từ 2-5 ngày làm việc, bảo đảm sản phẩm đến tay bạn an toàn.</p>
+            </div>
+            <div id="returns" class="rounded-3xl border border-slate-200 p-8 bg-slate-50">
+                <h2 class="text-xl font-black text-slate-900 mb-4">Đổi trả hàng</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">Chấp nhận đổi trả trong vòng 7 ngày với điều kiện còn nguyên tem mác, hóa đơn mua hàng và bao bì không rách.</p>
+            </div>
+            <div id="contact" class="rounded-3xl border border-slate-200 p-8 bg-slate-50">
+                <h2 class="text-xl font-black text-slate-900 mb-4">Liên hệ</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">Gửi yêu cầu qua email hoặc gọi hotline để đội ngũ hỗ trợ của chúng tôi giải quyết nhanh chóng mọi thắc mắc.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

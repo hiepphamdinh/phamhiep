@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900">Quản lý mã giảm giá</h1>
+                <p class="mt-2 text-slate-500">Xem, chỉnh sửa hoặc tạo mã giảm giá cho các chiến dịch khuyến mãi.</p>
+            </div>
+            <a href="{{ url_for('products.add_coupon') }}" class="inline-flex items-center justify-center rounded-full bg-pink-500 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">Thêm mã mới</a>
+        </div>
+
+        <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase tracking-[0.2em] text-left">
+                    <tr>
+                        <th class="px-6 py-4">Mã</th>
+                        <th class="px-6 py-4">Loại</th>
+                        <th class="px-6 py-4">Giá trị</th>
+                        <th class="px-6 py-4">Giới hạn</th>
+                        <th class="px-6 py-4">Trạng thái</th>
+                        <th class="px-6 py-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
+                    {% for coupon in coupons %}
+                    <tr>
+                        <td class="px-6 py-4 font-medium text-slate-800">{{ coupon.code }}</td>
+                        <td class="px-6 py-4">{{ coupon.coupon_type }}</td>
+                        <td class="px-6 py-4">
+                            {% if coupon.coupon_type == 'percent' %}
+                                Giảm {{ coupon.value }}%
+                            {% else %}
+                                {{ '%.0f'|format(coupon.value) }}₫
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">{% if coupon.uses_limit %}{{ coupon.uses_limit }}{% else %}-{% endif %}</td>
+                        <td class="px-6 py-4">{{ 'Hoạt động' if coupon.active else 'Không hoạt động' }}</td>
+                        <td class="px-6 py-4 space-x-2">
+                            <a href="{{ url_for('products.edit_coupon', coupon_id=coupon.coupon_id) }}" class="inline-flex items-center rounded-full border border-pink-200 bg-pink-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-pink-700 hover:bg-pink-100 transition">Sửa</a>
+                            <form action="{{ url_for('products.delete_coupon', coupon_id=coupon.coupon_id) }}" method="POST" class="inline-block" onsubmit="return confirm('Bạn có chắc muốn xóa mã giảm giá này?');">
+                                <button type="submit" class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-rose-700 hover:bg-rose-100 transition">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-slate-500">Chưa có mã giảm giá nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

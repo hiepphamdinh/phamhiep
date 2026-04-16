@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="rounded-3xl border border-emerald-200 bg-emerald-50 shadow-sm p-12 text-center mb-8">
+        <div class="mb-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/20 mb-4">
+                <i class="fa-solid fa-circle-check text-4xl text-emerald-600"></i>
+            </div>
+        </div>
+        <h1 class="text-4xl font-black text-slate-900 mb-3">Đơn hàng được tạo thành công!</h1>
+        <p class="text-slate-600 mb-6">Cảm ơn bạn đã mua sắm tại Glow Beauty. Chúng tôi sẽ xác nhận đơn hàng của bạn sớm nhất.</p>
+        <p class="text-2xl font-black text-pink-600">Mã đơn hàng: #{{ order.order_id }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+        <!-- Order Information -->
+        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+            <h2 class="text-lg font-black text-slate-900 mb-6">Thông tin đơn hàng</h2>
+            
+            <div class="space-y-4 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Mã đơn hàng:</span>
+                    <span class="font-semibold text-slate-900">#{{ order.order_id }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Ngày đặt:</span>
+                    <span class="font-semibold text-slate-900">{{ order.order_date.strftime('%d/%m/%Y %H:%M') }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Trạng thái:</span>
+                    <span class="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 font-bold text-xs">{{ order.status_name or 'Chờ xác nhận' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Phương thức:</span>
+                    <span class="font-semibold text-slate-900">
+                        {% if order.payment_method == 'COD' %}
+                            Thanh toán khi nhận hàng
+                        {% elif order.payment_method == 'BANK_TRANSFER' %}
+                            Chuyển khoản ngân hàng
+                        {% else %}
+                            {{ order.payment_method }}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Information -->
+        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+            <h2 class="text-lg font-black text-slate-900 mb-6">Địa chỉ giao hàng</h2>
+            
+            <div class="space-y-3 text-sm">
+                <div>
+                    <p class="text-slate-600">Người nhận:</p>
+                    <p class="font-semibold text-slate-900">{{ order.full_name }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-600">Email:</p>
+                    <p class="font-semibold text-slate-900">{{ order.email }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-600">Địa chỉ:</p>
+                    <p class="font-semibold text-slate-900">{{ order.shipping_address }}</p>
+                </div>
+                {% if order.note %}
+                <div>
+                    <p class="text-slate-600">Ghi chú:</p>
+                    <p class="font-semibold text-slate-900">{{ order.note }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden mb-8">
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-black text-slate-900">Chi tiết sản phẩm</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr class="text-left text-xs font-black uppercase tracking-[0.2em] text-slate-600">
+                        <th class="px-6 py-4">Sản phẩm</th>
+                        <th class="px-6 py-4 text-right">Giá</th>
+                        <th class="px-6 py-4 text-right">Số lượng</th>
+                        <th class="px-6 py-4 text-right">Tổng</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in items %}
+                    <tr class="text-slate-700 text-sm">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-4">
+                                <div class="h-16 w-12 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
+                                    <img src="{{ url_for('static', filename=item.thumbnail) if item.thumbnail else 'https://via.placeholder.com/60x80?text=No+Image' }}" 
+                                         alt="{{ item.product_name }}" 
+                                         class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-900">{{ item.product_name }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right">{{ "{:,.0f}".format((order.total_amount / items|length) / item.quantity) if items else 0 }}₫</td>
+                        <td class="px-6 py-4 text-right font-medium">{{ item.quantity }}</td>
+                        <td class="px-6 py-4 text-right font-bold text-pink-600">{{ "{:,.0f}".format((order.total_amount / items|length)) if items else 0 }}₫</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Order Total -->
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6 mb-8">
+        <div class="space-y-3 mb-6 pb-6 border-b border-slate-100">
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-600">Tổng tiền:</span>
+                <span class="font-semibold text-slate-900">{{ "{:,.0f}".format(order.total_amount) }}₫</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-600">Vận chuyển:</span>
+                <span class="font-semibold text-slate-900 text-emerald-600">Miễn phí</span>
+            </div>
+        </div>
+
+        <div class="flex justify-between text-lg">
+            <span class="font-black text-slate-900">Tổng cộng:</span>
+            <span class="font-black text-pink-600 text-2xl">{{ "{:,.0f}".format(order.total_amount) }}₫</span>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="space-y-4">
+        <p class="text-center text-slate-600 text-sm">Bạn sẽ nhận được email xác nhận tại {{ order.email }}. Vui lòng kiểm tra email để theo dõi trạng thái đơn hàng.</p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('products.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-8 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">
+                Tiếp tục mua sắm
+            </a>
+            <a href="{{ url_for('cart.track_order', order_id=order.order_id) }}" class="inline-flex items-center justify-center rounded-2xl border border-pink-200 bg-pink-50 px-8 py-3 text-sm font-black uppercase tracking-[0.2em] text-pink-700 hover:bg-pink-100 transition">
+                Theo dõi đơn hàng
+            </a>
+            <a href="{{ url_for('cart.index') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-8 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">
+                Xem giỏ hàng
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

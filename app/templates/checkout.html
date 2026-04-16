@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex flex-col gap-8">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900">Đặt hàng</h1>
+            <p class="mt-2 text-slate-500">Vui lòng nhập thông tin giao hàng để hoàn tất đặt hàng.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8">
+            <!-- Checkout Form -->
+            <form method="POST" action="{{ url_for('cart.checkout') }}" class="space-y-6">
+                <!-- Shipping Information -->
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+                    <h2 class="text-lg font-black text-slate-900 mb-6">Thông tin giao hàng</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Họ tên *</label>
+                            <input type="text" name="full_name" value="{{ user.full_name or '' }}" required 
+                                   class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Số điện thoại *</label>
+                            <input type="tel" name="phone" value="{{ user.phone or '' }}" required 
+                                   class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Email *</label>
+                        <input type="email" value="{{ user.email or '' }}" readonly
+                               class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none bg-slate-50">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Địa chỉ giao hàng *</label>
+                        <textarea name="shipping_address" required placeholder="Vd: 123 Đường ABC, Phường XYZ, Quận 1, TP. HCM"
+                                  class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100" rows="3">{{ user.address or '' }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Ghi chú</label>
+                        <textarea name="note" placeholder="Ghi chú thêm (không bắt buộc)"
+                                  class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Order Review -->
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-black text-slate-900">Xem lại thông tin đặt hàng</h2>
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{# review #}</span>
+                    </div>
+
+                    <div class="space-y-4 mb-4">
+                        {% for item in items %}
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <p class="font-semibold text-slate-900">{{ item.product_name }}</p>
+                                <p class="text-xs text-slate-500">x{{ item.quantity }} | {{ "{:,.0f}".format(item.display_price) }}₫</p>
+                            </div>
+                            <p class="font-semibold text-slate-900">{{ "{:,.0f}".format(item.subtotal) }}₫</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-100">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Tổng tiền hàng</span>
+                            <span class="font-semibold text-slate-900">{{ "{:,.0f}".format(total) }}₫</span>
+                        </div>
+                        {% if discount_amount and discount_amount > 0 %}
+                        <div class="flex justify-between text-sm text-rose-600">
+                            <span class="text-slate-600">Giảm giá</span>
+                            <span class="font-semibold">-{{ "{:,.0f}".format(discount_amount) }}₫</span>
+                        </div>
+                        {% endif %}
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Phí vận chuyển</span>
+                            <span class="font-semibold text-emerald-600">Miễn phí</span>
+                        </div>
+                        <div class="flex justify-between text-base font-black pt-3 border-t border-slate-100">
+                            <span class="text-slate-900">Tổng cộng</span>
+                            <span class="text-pink-600">{{ "{:,.0f}".format(final_total if final_total is not none else total) }}₫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Code -->
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+                    <h2 class="text-lg font-black text-slate-900 mb-6">Mã khuyến mãi / Voucher</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-[0.2em] text-slate-600 mb-2">Mã giảm giá</label>
+                            <input id="coupon-code-input" type="text" name="coupon_code" value="{{ coupon_code or '' }}" placeholder="Nhập mã khuyến mãi"
+                                   class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100">
+                        </div>
+                        <p id="coupon-feedback" class="text-sm text-slate-500">Ví dụ: <span class="font-bold">GLOW10</span>, <span class="font-bold">GLOW150</span>, <span class="font-bold">BEAUTY5</span>.</p>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+                    <h2 class="text-lg font-black text-slate-900 mb-6">Phương thức thanh toán</h2>
+                    
+                    <div class="space-y-3">
+                        <label class="flex items-center p-4 rounded-2xl border-2 border-pink-200 bg-pink-50 cursor-pointer">
+                            <input type="radio" name="payment_method" value="COD" checked class="w-5 h-5 text-pink-600">
+                            <div class="ml-4">
+                                <p class="font-bold text-slate-900">Thanh toán khi nhận hàng (COD)</p>
+                                <p class="text-sm text-slate-500">Bạn sẽ thanh toán khi nhận sản phẩm</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-4 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer hover:border-pink-200 transition">
+                            <input type="radio" name="payment_method" value="BANK_TRANSFER" class="w-5 h-5 text-pink-600">
+                            <div class="ml-4">
+                                <p class="font-bold text-slate-900">Chuyển khoản ngân hàng</p>
+                                <p class="text-sm text-slate-500">Chuyển khoản qua tài khoản ngân hàng của cửa hàng</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <a href="{{ url_for('cart.index') }}" class="flex-1 inline-flex items-center justify-center rounded-2xl border border-slate-200 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">
+                        Quay lại
+                    </a>
+                    <button type="submit" class="flex-1 inline-flex items-center justify-center rounded-2xl bg-slate-900 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-pink-600 transition">
+                        Đặt hàng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    const couponInput = document.getElementById('coupon-code-input');
+    const feedback = document.getElementById('coupon-feedback');
+    const discountRow = document.getElementById('discount-row');
+    const discountAmountEl = document.getElementById('summary-discount');
+    const finalTotalEl = document.getElementById('summary-final');
+    const subtotalEl = document.getElementById('summary-subtotal');
+    const orderSummary = document.getElementById('order-summary');
+    const originalTotal = Number(orderSummary.dataset.subtotal || 0);
+
+    let debounceTimer;
+
+    function formatCurrency(value) {
+        return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '₫';
+    }
+
+    function updateCouponStatus(message, valid, discount) {
+        feedback.textContent = message;
+        if (!valid || !discount) {
+            discountRow.classList.add('hidden');
+            finalTotalEl.textContent = formatCurrency(originalTotal);
+            return;
+        }
+
+        discountRow.classList.remove('hidden');
+        discountAmountEl.textContent = '-' + formatCurrency(discount).replace('₫', '');
+        finalTotalEl.textContent = formatCurrency(originalTotal - discount);
+    }
+
+    function validateCoupon(code) {
+        if (!code.trim()) {
+            updateCouponStatus('Ví dụ: GLOW10, GLOW150, BEAUTY5.', false, 0);
+            return;
+        }
+
+        fetch(`{{ url_for('cart.validate_coupon') }}?code=${encodeURIComponent(code)}`)
+            .then(response => response.json())
+            .then(data => {
+                updateCouponStatus(data.message, data.valid, data.discount_amount);
+            })
+            .catch(() => {
+                updateCouponStatus('Không thể kiểm tra mã giảm giá ngay bây giờ.', false, 0);
+            });
+    }
+
+    couponInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => validateCoupon(this.value), 500);
+    });
+
+    if (couponInput.value) {
+        validateCoupon(couponInput.value);
+    }
+})();
+</script>
+
+{% endblock %}

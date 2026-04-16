@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="space-y-8">
+        <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-4xl font-black text-slate-900">Chi tiết đơn hàng #{{ order.order_id }}</h1>
+                    <p class="mt-2 text-slate-500">Xem đầy đủ thông tin khách hàng, sản phẩm và trạng thái đơn.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ url_for('products.admin_orders') }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-50 transition">Quay về đơn hàng</a>
+                    <form action="{{ url_for('products.delete_order', order_id=order.order_id) }}" method="POST" class="inline-block">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-full bg-rose-500 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-rose-600 transition">Xóa đơn</button>
+                    </form>
+                    {% if order.status_id != 1 %}
+                    <form action="{{ url_for('products.reopen_order', order_id=order.order_id) }}" method="POST" class="inline-block">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-black uppercase tracking-[0.2em] text-white hover:bg-emerald-600 transition">Mở lại đơn</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Khách hàng</p>
+                <p class="mt-4 text-lg font-black text-slate-900">{{ order.customer_name or 'Khách ẩn danh' }}</p>
+                <p class="mt-2 text-sm text-slate-500">{{ order.customer_email or 'Không có email' }}</p>
+                {% if order.customer_phone %}
+                <p class="mt-1 text-sm text-slate-500">{{ order.customer_phone }}</p>
+                {% endif %}
+            </div>
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Trạng thái</p>
+                <p class="mt-4 text-3xl font-black text-slate-900">{{ order.status_name or 'Chưa xác định' }}</p>
+                <p class="mt-2 text-sm text-slate-500">Ngày đặt: {{ order.order_date }}</p>
+                <p class="mt-2 text-sm text-slate-500">Phương thức: {{ order.payment_method or 'Không xác định' }}</p>
+            </div>
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Tổng giá trị</p>
+                <p class="mt-4 text-4xl font-black text-slate-900">{{ '%.0f'|format(order.total_amount) }}₫</p>
+                {% if order.coupon_code %}
+                <p class="mt-2 text-sm text-slate-500">Mã giảm giá: {{ order.coupon_code }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h2 class="text-2xl font-black text-slate-900">Địa chỉ giao hàng</h2>
+            <p class="mt-4 text-slate-600">{{ order.shipping_address }}</p>
+            {% if order.note %}
+            <div class="mt-6 rounded-3xl bg-slate-50 p-5">
+                <p class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Ghi chú</p>
+                <p class="mt-3 text-slate-700">{{ order.note }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div class="flex items-center justify-between gap-4">
+                <h2 class="text-2xl font-black text-slate-900">Sản phẩm trong đơn hàng</h2>
+                <p class="text-sm text-slate-500">Tổng: {{ order_items|length }} mục</p>
+            </div>
+            <div class="mt-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-slate-600 uppercase tracking-[0.2em] text-left">
+                        <tr>
+                            <th class="px-6 py-4">Sản phẩm</th>
+                            <th class="px-6 py-4">Số lượng</th>
+                            <th class="px-6 py-4">Giá</th>
+                            <th class="px-6 py-4">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
+                        {% for item in order_items %}
+                        <tr>
+                            <td class="px-6 py-4 font-medium text-slate-800">{{ item.product_name or 'Sản phẩm đã xóa' }}</td>
+                            <td class="px-6 py-4">{{ item.quantity }}</td>
+                            <td class="px-6 py-4">{{ '%.0f'|format(item.price_at_time) }}₫</td>
+                            <td class="px-6 py-4">{{ '%.0f'|format(item.price_at_time * item.quantity) }}₫</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-12 text-center text-slate-500">Không có sản phẩm trong đơn hàng này.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

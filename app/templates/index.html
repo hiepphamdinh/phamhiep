@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="relative bg-slate-900 h-[600px] flex items-center overflow-hidden">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1596462502278-27bfdc4033c8?auto=format&fit=crop&q=80&w=2000" 
+             alt="Banner Mỹ phẩm" class="w-full h-full object-cover opacity-60">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent"></div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-2xl">
+            <span class="inline-block px-4 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold tracking-widest uppercase mb-6 border border-pink-500/30">Bộ sưu tập mùa hè 2026</span>
+            <h1 class="text-5xl md:text-7xl font-black text-white leading-tight mb-6 tracking-tight">Vẻ đẹp rạng rỡ <br>từ <span class="text-pink-500">thiên nhiên</span></h1>
+            <p class="text-slate-300 text-lg mb-10 leading-relaxed">Đừng để sự thiếu tự tin làm lu mờ bản sắc riêng của bạn. Hãy để dòng mỹ phẩm cao cấp của chúng tôi đồng hành cùng bạn trên hành trình yêu thương bản thân. Với chiết xuất thuần khiết từ tự nhiên, chúng tôi mang đến giải pháp hoàn hảo để nuôi dưỡng làn da rạng rỡ, giúp bạn kiêu hãnh tỏa sáng với phiên bản tuyệt vời nhất của chính mình.</p>
+            <div class="flex flex-wrap gap-4">
+                <a href="{{ url_for('products.all_products') }}" class="bg-white text-slate-900 px-8 py-4 rounded-2xl font-black hover:bg-pink-500 hover:text-white transition-all shadow-lg hover:shadow-pink-500/20">KHÁM PHÁ NGAY</a>
+                <a href="{{ url_for('products.brands') }}" class="border border-pink-500 text-white bg-pink-500/10 hover:bg-pink-500 hover:text-white px-8 py-4 rounded-2xl font-black transition-all shadow-lg shadow-pink-500/10">XEM THƯƠNG HIỆU</a>
+                {% if session.get('role_id') == 1 %}
+                <a href="{{ url_for('products.add') }}" class="bg-pink-500 text-white px-8 py-4 rounded-2xl font-black hover:bg-pink-600 transition-all shadow-lg hover:shadow-pink-500/20">THÊM SẢN PHẨM</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-slate-900 py-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10">
+            <div>
+                <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Sản phẩm nổi bật</h2>
+                <p class="text-slate-300 mt-3 max-w-2xl">Khám phá các sản phẩm được chọn lọc, chạy ngang mượt mà với hiệu ứng mờ hai đầu và điều khiển trước/sau.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="slider-prev" class="slider-control" type="button" aria-label="Trước"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="slider-next" class="slider-control" type="button" aria-label="Sau"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-slate-400 text-sm hidden sm:inline">Swipe hoặc dùng nút điều khiển để chuyển slide.</span>
+                    <span id="slider-status" class="text-slate-400 text-sm">1 / {{ (featured_products|length if featured_products else products[:6]|length) }}</span>
+                </div>
+                <button id="slider-mobile-toggle" class="inline-flex items-center justify-center rounded-2xl border border-slate-700 bg-slate-800 text-white text-sm font-bold px-4 py-3 sm:hidden">
+                    <i class="fa-solid fa-mobile-screen-button mr-2"></i>
+                    <span>Hiển thị slider</span>
+                </button>
+            </div>
+
+            <div id="featured-slider-wrapper" class="hidden sm:block relative slider-fade -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
+                <div id="featured-slider" class="featured-scroll flex gap-6 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
+                    {% set slider_items = featured_products if featured_products else products[:6] %}
+                    {% for product in slider_items %}
+                    <a href="{{ url_for('products.detail', id=product.product_id) }}" class="group relative min-w-[320px] sm:min-w-[360px] md:min-w-[420px] xl:min-w-[520px] shrink-0 rounded-[2rem] overflow-hidden bg-slate-800 shadow-2xl shadow-slate-950/20 border border-slate-700 hover:border-pink-500 transition snap-center hover:shadow-pink-500/50">
+                        <div class="relative h-[420px] md:h-[460px] overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-pink-950 group-hover:from-pink-900/40 group-hover:via-purple-800/40 group-hover:to-pink-900/60 transition duration-500">
+                            <!-- Radiant glow background -->
+                            <div class="absolute inset-0 radiant-glow group-hover:brightness-125 transition duration-500"></div>
+                            
+                            <!-- Enhanced gradient & glow effect -->
+                            <div class="absolute inset-0 opacity-60 group-hover:opacity-30 transition duration-500">
+                                <div class="absolute inset-0" style="background: radial-gradient(circle at 20% 50%, rgba(244,63,94,0.25), transparent 50%), radial-gradient(circle at 80% 80%, rgba(139,92,246,0.15), transparent 60%);"></div>
+                            </div>
+                            <div class="absolute inset-0 opacity-0 group-hover:opacity-40 transition duration-500" style="background: radial-gradient(circle at 20% 50%, rgba(244,63,94,0.4), transparent 40%), radial-gradient(circle at 80% 80%, rgba(139,92,246,0.25), transparent 50%);"></div>
+                            
+                            <!-- Pattern overlay mờ -->
+                            <svg class="absolute inset-0 w-full h-full opacity-5 group-hover:opacity-15 transition duration-500" preserveAspectRatio="none">
+                                <defs>
+                                    <pattern id="pattern-{{ product.product_id }}" x="20" y="20" width="40" height="40" patternUnits="userSpaceOnUse">
+                                        <circle cx="10" cy="10" r="2" fill="currentColor" class="text-pink-300"/>
+                                        <circle cx="30" cy="30" r="1.5" fill="currentColor" class="text-pink-300"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#pattern-{{ product.product_id }})"/>
+                            </svg>
+                            
+                            <!-- Light shimmer overlay with animation -->
+                            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500" style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 25%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.2) 75%, transparent 100%); background-size: 200% 100%; animation: shimmer-slide 2.5s ease-in-out infinite;"></div>
+                            
+                            <!-- Bright accent glow -->
+                            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-700" style="background: radial-gradient(ellipse at center, rgba(236,72,153,0.15), transparent 70%);"></div>
+                            
+                            <!-- Image with enhanced positioning -->
+                            <img src="{{ url_for('static', filename=product.thumbnail) if product.thumbnail else 'https://via.placeholder.com/400x400?text=Beauty' }}"
+                                 alt="{{ product.product_name }}"
+                                 data-img-src="{{ url_for('static', filename=product.thumbnail) if product.thumbnail else 'https://via.placeholder.com/400x400?text=Beauty' }}"
+                                 class="slider-image relative w-full h-full object-cover transition duration-500 group-hover:scale-110 drop-shadow-2xl group-hover:brightness-105">
+                            
+                            <!-- Enhanced glow border effect on hover -->
+                            <div class="absolute inset-0 rounded-[1rem] opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none shadow-inner" style="box-shadow: inset 0 0 60px rgba(236,72,153,0.4), inset 0 0 30px rgba(196,181,253,0.3), 0 0 80px rgba(236,72,153,0.3);"></div>
+                            
+                            <!-- Fullscreen button enhanced -->
+                            <button type="button" class="view-fullscreen absolute right-4 top-4 z-20 rounded-full bg-slate-950/60 backdrop-blur-sm p-3 text-white shadow-lg border border-white/20 hover:bg-gradient-to-r hover:from-pink-500 hover:to-rose-500 hover:border-pink-300 transition duration-300 hover:scale-125 hover:shadow-pink-500/50" data-img-src="{{ url_for('static', filename=product.thumbnail) if product.thumbnail else 'https://via.placeholder.com/400x400?text=Beauty' }}" aria-label="Xem ảnh lớn">
+                                <i class="fa-solid fa-expand animate-pulse"></i>
+                            </button>
+                        </div>
+                        <div class="p-5 relative z-10">
+                            <h3 class="text-lg md:text-xl font-black text-white mb-3">{{ product.product_name }}</h3>
+                            <p class="text-xs text-slate-400 mb-4 truncate">{{ product.category_name or product.brand_name or 'Mỹ phẩm' }}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-pink-400 text-lg font-black">{{ '{:,.0f}'.format(product.discount_price or product.price) }}đ</div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-500">Nổi bật</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="slider-indicators" class="flex justify-center gap-2 mt-6"></div>
+
+            <div id="slider-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95 p-4">
+                <button id="slider-modal-close" class="absolute top-6 right-6 text-white text-3xl p-3 rounded-full bg-slate-800/80 hover:bg-pink-500 transition"><i class="fa-solid fa-xmark"></i></button>
+                <div class="relative w-full max-w-6xl rounded-[2rem] overflow-hidden shadow-2xl bg-slate-900">
+                    <img id="slider-modal-img" src="" alt="" class="w-full h-[80vh] object-contain bg-slate-900">
+                    <div id="slider-modal-caption" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent p-6 text-white">
+                        <h3 id="modal-product-name" class="text-xl font-black mb-2"></h3>
+                        <p id="modal-product-desc" class="text-slate-300 text-sm mb-3"></p>
+                        <div class="flex items-center justify-between">
+                            <div id="modal-product-price" class="text-pink-400 text-lg font-black"></div>
+                            <span class="text-xs font-bold uppercase tracking-[0.3em] text-slate-400">Nổi bật</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-slate-900 py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-3 lg:items-center">
+            <div class="lg:col-span-1">
+                <span class="inline-block px-4 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold tracking-widest uppercase mb-4 border border-pink-500/30">Bộ sưu tập</span>
+                <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Chọn sản phẩm theo phong cách riêng</h2>
+                <p class="text-slate-300 mt-4">Từ chăm sóc da, dưỡng thể đến trang điểm, mỗi bộ sưu tập đều được thiết kế để tôn vinh vẻ đẹp tự nhiên và phong cách riêng của bạn.</p>
+                <a href="{{ url_for('products.all_products') }}" class="mt-8 inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-sm font-black uppercase tracking-[0.2em] text-slate-900 hover:bg-pink-500 hover:text-white transition">Xem tất cả sản phẩm</a>
+            </div>
+
+            <div class="grid gap-6 lg:col-span-2 grid-cols-1 sm:grid-cols-2">
+                <div class="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-8 text-white shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+                    <h3 class="text-2xl font-black">Bộ chăm sóc da sáng tự nhiên</h3>
+                    <p class="mt-4 text-slate-300">Thanh lọc và dưỡng ẩm sâu với các công thức phù hợp cho mọi loại da.</p>
+                </div>
+                <div class="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-8 text-white shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+                    <h3 class="text-2xl font-black">Trang điểm nhẹ nhàng</h3>
+                    <p class="mt-4 text-slate-300">Tạo nên vẻ đẹp tự nhiên, tươi tắn cho ngày dài năng động.</p>
+                </div>
+                <div class="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-8 text-white shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+                    <h3 class="text-2xl font-black">Tinh chất dưỡng chuyên sâu</h3>
+                    <p class="mt-4 text-slate-300">Phục hồi da và tăng cường độ căng mượt ngay từ lần dùng đầu tiên.</p>
+                </div>
+                <div class="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-8 text-white shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+                    <h3 class="text-2xl font-black">Quà tặng hoàn hảo</h3>
+                    <p class="mt-4 text-slate-300">Sản phẩm đẹp, sang trọng và phù hợp làm quà tặng cho người thân yêu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-pink-50 py-20">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+        <h3 class="text-3xl font-black text-slate-900 mb-6">Đăng ký để nhận ưu đãi làm đẹp</h3>
+        <p class="text-slate-600 mb-10">Đừng bỏ lỡ các chương trình khuyến mãi độc quyền và bí quyết làm đẹp từ Glow Beauty.</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input type="email" placeholder="Địa chỉ email của bạn..." class="flex-grow px-6 py-4 rounded-2xl border-none shadow-sm outline-none focus:ring-2 focus:ring-pink-500">
+            <button class="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-pink-600 transition">ĐĂNG KÝ NGAY</button>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const slider = document.getElementById('featured-slider');
+        const sliderWrapper = document.getElementById('featured-slider-wrapper');
+        const prev = document.getElementById('slider-prev');
+        const next = document.getElementById('slider-next');
+        const indicators = document.getElementById('slider-indicators');
+        const status = document.getElementById('slider-status');
+        const mobileToggle = document.getElementById('slider-mobile-toggle');
+        const modal = document.getElementById('slider-modal');
+        const modalImg = document.getElementById('slider-modal-img');
+        const modalClose = document.getElementById('slider-modal-close');
+
+        if (slider && prev && next && indicators && status && modal && modalImg && modalClose) {
+            const items = Array.from(slider.children);
+            const itemWidth = items[0] ? items[0].offsetWidth + 24 : 300;
+
+            const createIndicators = () => {
+                indicators.innerHTML = '';
+                items.forEach((item, index) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'slider-indicator';
+                    dot.setAttribute('aria-label', `Slide ${index + 1}`);
+                    dot.addEventListener('click', () => {
+                        currentSlide = index;
+                        slider.scrollTo({ left: index * itemWidth, behavior: 'smooth' });
+                        setActiveIndicator(index);
+                    });
+                    indicators.appendChild(dot);
+                });
+            };
+
+            const setActiveIndicator = (activeIndex) => {
+                Array.from(indicators.children).forEach((dot, index) => {
+                    dot.classList.toggle('active', index === activeIndex);
+                });
+                status.textContent = `${activeIndex + 1} / ${items.length}`;
+            };
+
+            const updateActiveIndicator = () => {
+                const sliderRect = slider.getBoundingClientRect();
+                const activeIndex = items.findIndex((item) => {
+                    const rect = item.getBoundingClientRect();
+                    const itemCenter = rect.left - sliderRect.left + rect.width / 2;
+                    return Math.abs(itemCenter - slider.clientWidth / 2) < rect.width / 2;
+                });
+                if (activeIndex >= 0) {
+                    currentSlide = activeIndex;
+                    setActiveIndicator(activeIndex);
+                }
+            };
+
+            const throttle = (fn, limit) => {
+                let waiting = false;
+                return function () {
+                    if (!waiting) {
+                        fn.apply(this, arguments);
+                        waiting = true;
+                        setTimeout(() => waiting = false, limit);
+                    }
+                };
+            };
+
+            createIndicators();
+            setActiveIndicator(0);
+
+            items.forEach((item) => {
+                const image = item.querySelector('.slider-image');
+                if (!image) return;
+
+                item.addEventListener('mousemove', (event) => {
+                    const bounds = item.getBoundingClientRect();
+                    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+                    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+                    image.style.transform = `translate(${x * 12}px, ${y * 12}px) scale(1.04)`;
+                });
+                item.addEventListener('mouseleave', () => {
+                    image.style.transform = 'translate(0, 0) scale(1)';
+                });
+            });
+
+            const openModal = (src, productData) => {
+                modalImg.src = src;
+                if (productData) {
+                    document.getElementById('modal-product-name').textContent = productData.name || '';
+                    document.getElementById('modal-product-desc').textContent = productData.description || 'Thông tin sản phẩm đang được cập nhật.';
+                    document.getElementById('modal-product-price').textContent = productData.price ? `${productData.price.toLocaleString()}đ` : '';
+                }
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            slider.querySelectorAll('.view-fullscreen').forEach((button, index) => {
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const src = button.dataset.imgSrc;
+                    const productData = items[index] ? {
+                        name: items[index].querySelector('h3')?.textContent || '',
+                        description: items[index].querySelector('p')?.textContent || '',
+                        price: items[index].querySelector('.text-pink-400')?.textContent?.replace('đ', '').replace(/,/g, '') || ''
+                    } : null;
+                    if (src) {
+                        openModal(src, productData);
+                    }
+                });
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            modalImg.addEventListener('click', (event) => event.stopPropagation());
+
+            // Swipe gesture for modal on mobile
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let touchEndX = 0;
+            let touchEndY = 0;
+
+            modal.addEventListener('touchstart', (event) => {
+                touchStartX = event.changedTouches[0].screenX;
+                touchStartY = event.changedTouches[0].screenY;
+            }, { passive: true });
+
+            modal.addEventListener('touchend', (event) => {
+                touchEndX = event.changedTouches[0].screenX;
+                touchEndY = event.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+
+            const handleSwipe = () => {
+                const deltaX = touchEndX - touchStartX;
+                const deltaY = touchEndY - touchStartY;
+                const minSwipeDistance = 50;
+
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > minSwipeDistance) {
+                    if (deltaX > 0) {
+                        // Swipe right - previous slide
+                        currentSlide = currentSlide > 0 ? currentSlide - 1 : items.length - 1;
+                    } else {
+                        // Swipe left - next slide
+                        currentSlide = (currentSlide + 1) % items.length;
+                    }
+                    slider.scrollTo({ left: currentSlide * itemWidth, behavior: 'smooth' });
+                    setActiveIndicator(currentSlide);
+                    closeModal();
+                }
+            };
+
+            prev.addEventListener('click', function () {
+                currentSlide = currentSlide > 0 ? currentSlide - 1 : items.length - 1;
+                slider.scrollTo({ left: currentSlide * itemWidth, behavior: 'smooth' });
+                setActiveIndicator(currentSlide);
+            });
+            next.addEventListener('click', function () {
+                currentSlide = (currentSlide + 1) % items.length;
+                slider.scrollTo({ left: currentSlide * itemWidth, behavior: 'smooth' });
+                setActiveIndicator(currentSlide);
+            });
+
+            let autoScroll;
+            let currentSlide = 0;
+            const startAutoScroll = () => {
+                if (sliderWrapper && sliderWrapper.classList.contains('hidden')) return;
+                autoScroll = setInterval(() => {
+                    currentSlide = (currentSlide + 1) % items.length;
+                    slider.scrollTo({ left: currentSlide * itemWidth, behavior: 'smooth' });
+                    setActiveIndicator(currentSlide);
+                }, 5000);
+            };
+            const stopAutoScroll = () => clearInterval(autoScroll);
+
+            slider.addEventListener('mouseenter', stopAutoScroll);
+            slider.addEventListener('mouseleave', startAutoScroll);
+            slider.addEventListener('scroll', throttle(updateActiveIndicator, 100));
+            startAutoScroll();
+
+            if (mobileToggle && sliderWrapper) {
+                mobileToggle.addEventListener('click', () => {
+                    const hidden = sliderWrapper.classList.toggle('hidden');
+                    mobileToggle.innerHTML = hidden ? '<i class="fa-solid fa-mobile-screen-button mr-2"></i><span>Hiển thị slider</span>' : '<i class="fa-solid fa-mobile-screen-button mr-2"></i><span>Ẩn slider</span>';
+                    if (hidden) {
+                        stopAutoScroll();
+                    } else {
+                        startAutoScroll();
+                    }
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}
